@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' photo: data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<title>JRPC Tool Log</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/barlow/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/barlow/500.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/barlow/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/barlow-condensed/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/barlow-condensed/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="wrench" viewBox="0 0 64 64"><path fill="currentColor" d="M44 6a14 14 0 0 0-13 19L8 48a5 5 0 0 0 0 7l1 1a5 5 0 0 0 7 0l23-23a14 14 0 0 0 19-13l-8 8-8-2-2-8 8-8a14 14 0 0 0-4-4z"/></symbol></svg>
+<header class="band top"><div class="in">
+  <div><h1>JRPC Tool Log</h1><p>Every tool, who has it, and where it went.</p></div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div class="stats" id="stats"></div><button class="hbtn" id="setBtn">Settings</button></div>
+</div></header>
+<main>
+  <nav class="tabs" id="tabs"><a href="#tools" data-v="tools">All tools</a><a href="#out" data-v="out">Checked out</a><a href="#log" data-v="log">Activity log</a></nav>
+  <p class="note" id="note">Loading the shared log…</p>
+  <section id="v-tools">
+    <div class="bar"><input type="search" id="q" placeholder="Search name, tag #, serial, VIN, make…" aria-label="Search tools"><select id="cat" aria-label="Category"></select><button class="pri" id="addBtn" data-w>+ Add tool</button></div>
+    <div class="bar chips" id="chips"></div>
+    <div id="grid"></div>
+  </section>
+  <section id="v-out" hidden><div id="outList"></div></section>
+  <section id="v-log" hidden>
+    <div class="bar"><input type="search" id="lq" placeholder="Search tool, person, location…" aria-label="Search log"><select id="lt" aria-label="Action"><option value="">All actions</option><option value="out">Check-outs</option><option value="in">Returns</option></select><button id="csv">Export to Excel (CSV)</button></div>
+    <div id="logList"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<dialog id="dTool"><div class="dh"><h2 id="tfTitle">Add tool</h2><p>Details for the tool register</p></div><form id="fTool" method="dialog">
+  <div class="fs">
+    <label class="w">Tool name *<input id="t-name" required placeholder="e.g. Hilti TE 60 rotary hammer"></label>
+    <label>Asset tag #<input id="t-asset" placeholder="JR-0142"></label>
+    <label>Category<input id="t-cat" list="cats" placeholder="Power tools"></label>
+    <label>Make<input id="t-make"></label>
+    <label>Model<input id="t-model"></label>
+    <label>Serial #<input id="t-serial"></label>
+    <label>VIN<input id="t-vin" maxlength="24" placeholder="Vehicles, trailers, machines"></label>
+    <label>Date bought<input id="t-bought" type="date"></label>
+    <label>Price paid<input id="t-price" inputmode="decimal" placeholder="$"></label>
+    <label>Bought from<input id="t-vendor"></label>
+    <label>Warranty until<input id="t-warr" type="date"></label>
+    <label class="w">Notes<textarea id="t-notes" placeholder="Accessories, service history, where it lives…"></textarea></label>
+    <label class="w" id="photoWrap">Photo<input id="t-photo" type="file" accept="image/*"><span class="tagno" id="photoNote">Choose a photo from this PC or your phone’s synced pictures.</span></label>
+  </div>
+  <div class="dfoot"><button type="button" class="dng sp" id="tDel" hidden>Delete tool</button><button type="button" data-close>Cancel</button><button class="pri" id="tSave">Save tool</button></div>
+</form></dialog>
+<datalist id="cats"></datalist><datalist id="people"></datalist><datalist id="places"></datalist>
+
+<dialog id="dOut"><div class="dh"><h2>Check out</h2><p id="outName"></p></div><form id="fOut" method="dialog">
+  <div class="fs">
+    <label class="w">Taken by *<input id="o-person" list="people" required placeholder="Name of person taking it"></label>
+    <label class="w">Where is it going? *<input id="o-place" list="places" required placeholder="Job site, address, truck #"></label>
+    <label>Expected back<input id="o-due" type="date"></label>
+    <label>Job #<input id="o-job"></label>
+    <label class="w">Notes<textarea id="o-notes" placeholder="Accessories sent with it, condition going out…"></textarea></label>
+  </div>
+  <div class="dfoot"><button type="button" data-close>Cancel</button><button class="pri">Check out</button></div>
+</form></dialog>
+
+<dialog id="dIn"><div class="dh"><h2>Return</h2><p id="inName"></p></div><form id="fIn" method="dialog">
+  <div class="fs">
+    <label>Returned by<input id="i-person" list="people"></label>
+    <label>Condition<select id="i-cond"><option>Good</option><option>Needs service</option><option>Damaged</option><option>Missing parts</option></select></label>
+    <label class="w">Notes<textarea id="i-notes" placeholder="Anything wrong with it?"></textarea></label>
+  </div>
+  <div class="dfoot"><button type="button" data-close>Cancel</button><button class="pri">Mark returned</button></div>
+</form></dialog>
+
+<dialog id="dView"><div id="viewBody"></div></dialog>
+
+<dialog id="dSetup"><div class="dh"><h2 id="suTitle">Welcome to JRPC Tool Log</h2><p>Choose where the log is kept</p></div><div class="dv">
+  <p>Every PC in the office that should see the same tools needs to point at the <b>same folder</b>, such as a network drive or a shared OneDrive or Dropbox folder.</p>
+  <label>Your name (shown as “logged by”)<input id="su-name"></label>
+  <div class="choice">
+    <button class="pri" id="suShared">Choose a shared folder…<small>Network drive, OneDrive, Dropbox, Google Drive</small></button>
+    <button id="suLocal">Keep it on this PC only<small id="suLocalPath"></small></button>
+  </div>
+  <p class="tagno" id="suErr"></p>
+</div></dialog>
+
+<dialog id="dSet"><div class="dh"><h2>Settings</h2><p id="setVer"></p></div><div class="dv">
+  <label>Your name (shown as “logged by”)<input id="s-name"></label>
+  <p style="margin:16px 0 0;font-weight:600;font-size:14px">Data folder</p>
+  <div class="path" id="s-dir"></div>
+  <div class="dfoot" style="justify-content:flex-start"><button id="sChange">Change folder…</button><button id="sOpen">Open folder</button></div>
+  <p class="tagno">To share with other PCs, install the app on each one and choose this same folder. Back up this folder to back up everything.</p>
+  <div class="dfoot"><button class="pri" id="sSave">Done</button></div>
+</div></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="stack.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

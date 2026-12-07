@@ -1,0 +1,63 @@
+{
+  "name": "jrpc-tool-log",
+  "productName": "JRPC Tool Log",
+  "version": "1.0.0",
+  "description": "Tool register and check-out log for the JRPC office",
+  "main": "main.js",
+  "author": "JRPC",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/store.test.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.jrpc.toollog",
+    "productName": "JRPC Tool Log",
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "renderer/**",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "JRPC Tool Log",
+      "artifactName": "JRPC-Tool-Log-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "JRPC-Tool-Log-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}

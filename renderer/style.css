@@ -1,0 +1,84 @@
+/* VOICE: plain, sturdy shop-office tool; fast to use at a counter.
+   IDEA: the tool crib's brass-and-yellow asset tag board plus its sign-out clipboard.
+   PICTURE: the tool cards themselves — photo, tag number, and a status tag hung on each.
+   COLOUR and TYPE: safety yellow band, white sheet, charcoal ink, red tag for out/overdue; Barlow Condensed signage + Barlow.
+   LAYOUT: yellow header with live counts, tabs, then the board / out list / log; dialogs for every action. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151618);--panel:light-dark(#f4f4f1,#1f2124);--ink:light-dark(#17181a,#eeeeea);--mute:light-dark(#5d6066,#a3a7ad);--line:light-dark(#dcdcd6,#34373c);--yel:#f5c400;--yink:#17181a;--red:light-dark(#c8201a,#ff6a5c);--grn:light-dark(#1d7a3e,#5fd48a);--blu:light-dark(#1b5fa8,#7db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.top{background:var(--yel);color:var(--yink);background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(0,0,0,.05) 22px 44px)}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(34px,5vw,50px)}.top p{margin:4px 0 0;font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:#fff;color:var(--yink);border:2px solid var(--yink);border-radius:8px;padding:6px 14px;min-width:92px}
+.stat b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}.stat span{font-size:13px;font-weight:600}
+.stat.hot{background:var(--yink);color:#fff}.stat.hot b{color:#ff8a7e}
+main{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 60px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+nav.tabs a{flex:none;padding:12px 16px;color:var(--mute);text-decoration:none;font:700 19px "Barlow Condensed",sans-serif;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-color:var(--yel)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.bar input[type=search]{flex:1 1 240px;width:auto}.bar select{width:auto;flex:0 1 200px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--yink);color:#fff;border-color:var(--yink)}
+.top button.pri{background:var(--yink)}
+button.y{background:var(--yel);color:var(--yink);border-color:var(--yink)}
+button.dng{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;border-width:1.5px;border-color:var(--line);font-size:15px}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.card{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.ph,.pic{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--panel);display:grid;place-items:center}
+.ph svg{width:38%;color:var(--line)}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:22px}
+.tagno{font:600 13px Barlow,sans-serif;color:var(--mute)}
+.where{font-size:15px;color:var(--mute)}.where b{color:var(--ink);font-weight:600}
+.card .acts{margin-top:auto;padding-top:6px;display:flex;gap:8px}.card .acts button{flex:1}
+.st{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;padding:3px 10px;border-radius:99px;white-space:nowrap;width:max-content}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.in{color:var(--grn);background:color-mix(in srgb,var(--grn) 13%,transparent)}
+.st.out{color:var(--blu);background:color-mix(in srgb,var(--blu) 13%,transparent)}
+.st.late{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.st.repair{color:#b06a00;background:rgba(245,170,0,.18)}
+.st.retired{color:var(--mute);background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:700 14px Barlow,sans-serif;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.t{white-space:nowrap}td .sub{display:block;color:var(--mute);font-size:13px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:40px 20px;text-align:center;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:26px;margin-bottom:6px}
+.note{background:var(--panel);border-left:4px solid var(--yel);padding:10px 14px;border-radius:6px;margin:0 0 16px;font-size:15px}
+.note:empty{display:none}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,12,.55)}
+dialog form,dialog .dv{padding:22px}
+dialog h2{font-size:32px;margin-bottom:4px}
+.dh{background:var(--yel);color:var(--yink);padding:16px 22px}.dh h2{margin:0}.dh p{margin:2px 0 0;font-size:14px;font-weight:600}
+.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:16px 0}
+.fs .w{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.dfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:6px}
+.dfoot .sp{margin-right:auto}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:14px 0}
+.facts div span{display:block;font-size:13px;color:var(--mute)}.facts div b{font-weight:600;overflow-wrap:anywhere}
+.hist{list-style:none;padding:0;margin:8px 0 0}.hist li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist time{color:var(--mute);font-size:13px;display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(max-width:600px){.fs,.facts{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}.stack td:empty{display:none}.stat{min-width:76px;padding:5px 10px}}
+.hbtn{background:transparent;color:var(--yink);border-color:var(--yink)}
+.foot{color:var(--mute);font-size:13px;margin-top:28px;overflow-wrap:anywhere}
+.path{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:8px 10px;border-radius:6px;overflow-wrap:anywhere;margin:6px 0 10px}
+.choice{display:grid;gap:10px;margin:14px 0}.choice button{text-align:left;padding:12px 16px}.choice button small{display:block;font-weight:400;color:inherit;opacity:.8}
