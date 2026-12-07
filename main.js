@@ -37,7 +37,7 @@ const info = () => ({ dataDir: cfg.dataDir || '', name: cfg.name, version: app.g
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 380, minHeight: 500,
-    title: 'JRPC Tool Log', backgroundColor: '#f5c400', show: false,
+    title: 'JRPC Tool Log', backgroundColor: '#1b5b3f', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

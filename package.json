@@ -52,8 +52,7 @@
     ]
   },
   "dependencies": {
-    "@fontsource/barlow": "5.3.1",
-    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/open-sans": "5.3.1",
     "electron-updater": "6.8.11"
   },
   "devDependencies": {
