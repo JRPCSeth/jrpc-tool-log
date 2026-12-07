@@ -1,4 +1,4 @@
-# JRPC Tool Log
+# JRPC Tool Log — J Roarke Plumbing Co.
 
 A Windows app for the JRPC office to keep a register of every tool and record **who checked it out, where it went, and when it came back**.
 
@@ -43,9 +43,11 @@ Back up that folder to back up everything. Each record is its own file, so two P
 
 ## Releasing a new version (for whoever maintains this repo)
 
-1. Change `"version"` in `package.json`, e.g. `1.0.1`.
-2. Commit, then push a matching tag: `git tag v1.0.1 && git push origin main --tags`.
-3. GitHub Actions builds the installer and portable `.exe` and publishes them to Releases. Installed copies update themselves on their next launch.
+1. Make your changes and raise `"version"` in `package.json`, e.g. `1.0.0` → `1.0.1`.
+2. Commit and push to `main`.
+3. GitHub Actions builds the installer and portable `.exe` and publishes them as Release `v1.0.1`. Installed copies update themselves on their next launch.
+
+A push that doesn't change the version still gets built (to check nothing broke), but nothing is published.
 
 ## Development
 
