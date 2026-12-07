@@ -30,6 +30,14 @@ jobs:
           V="v$(node -p "require('./package.json').version")"
           echo "tag=$V" >> "$GITHUB_OUTPUT"
           if gh release view "$V" >/dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Create tag ${{ steps.ver.outputs.tag }}
+        if: steps.ver.outputs.new == 'true'
+        shell: bash
+        run: |
+          T="${{ steps.ver.outputs.tag }}"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$T" >/dev/null; then
+            git tag "$T" && git push origin "refs/tags/$T"
+          fi
       - name: Build and publish ${{ steps.ver.outputs.tag }} to Releases
         if: steps.ver.outputs.new == 'true'
         run: npx electron-builder --win --publish always
